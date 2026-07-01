@@ -13,19 +13,25 @@ knitr::opts_chunk$set(
 
 # NoRwayGeo <a href="https://github.com/eirikberger/NoRwayGeo"><img src="https://raw.githubusercontent.com/eirikberger/NoRwayGeo/main/logo.png" align="right" height="140" /></a>
 
-This package is an attempt at dealing with historical Norwegian municipalities. First, the package uses SSB's
-[`Kommuneinndeling` change history](https://data.ssb.no/api/klass/v1/classifications/131/changes) to
-produce clusters of municipalities that can be followed consistently between two given years. Second, it
-provides functions and data to link current and historical municipalities (including different names and
-spellings) to a municipality number.  
+NoRwayGeo helps researchers work with Norwegian municipalities across changing
+administrative boundaries. It uses SSB's official
+[`Kommuneinndeling`](https://data.ssb.no/api/klass/v1/classifications/131)
+classification to:
 
-The historical-change file is generated from this endpoint from package root with:
+- return official municipality numbers for a given year or date,
+- construct harmonised municipality clusters across mergers, splits, and
+  boundary changes,
+- link municipality names and historical spellings to municipality numbers.
+
+The bundled SSB files are regenerated from package root with:
 
 ```bash
 Rscript create_data.R
 ```
 
-It is set to pull data from 1838 onward to the current date, and currently includes changes through 2026-01-01.
+This downloads SSB change history from 1838 onward and all available dated
+municipality-code versions. The bundled data currently includes official code
+versions through 2026-01-01.
 
 It was developed to meet the needs of the author and his coauthors. See [documentation here](https://eirikberger.github.io/NoRwayGeo/).
 
@@ -38,14 +44,30 @@ The development version from [GitHub](https://github.com/) with:
 devtools::install_github("eirikberger/NoRwayGeo")
 ```
 
-The current version of the package only supports Norwegian municipalities, which are built in. 
+The current version of the package only supports Norwegian municipalities,
+which are built in.
 
 ```{r}
 # Load library
 library(NoRwayGeo)
 ```
 
-## Consistent Municipality Structures
+## Official Municipality Numbers
+
+Get official municipality numbers for a year or date. `year` uses January 1 in
+that year.
+
+```{r}
+head(municipality_codes(year = 2026), 5)
+```
+
+Filter by county number when needed.
+
+```{r}
+municipality_codes(year = 2026, county_number = 32)[municipality_name == "Nittedal"]
+```
+
+## Harmonised Municipality Structures
 
 Run commands for years between and including 1980 and 2000.
 
@@ -67,30 +89,45 @@ graph_clusters(1980, 2000)
 count_clusters(1980, 2000)
 ```
 
-## Linking Municipality Names to Number
+For analysis pipelines, use the non-printing helpers directly.
 
-The data with historical municipality names are built in and include alternative names and ways of spelling. Here is an example of how to use it.  
-
-```{r, eval = FALSE}
-match_municipality("Oppegaard")
+```{r}
+municipality_clusters(2024, 2026)
 ```
 
-You can also add optional argument to help the linking algorithm.
+```{r}
+harmonize_municipality_numbers(c(3118, 3207, 3216, "0301"), 2024, 2026)
+```
 
-Matching is performed in two stages: the optional `year` and
-`county_number` filters are applied first, then fuzzy matching is done on
-the remaining records. This improves constrained matching for older names and
-reduces false matches from municipalities outside your requested county/year.
+## Linking Municipality Names to Numbers
 
-Municipality names are also normalized (case, punctuation, spacing, and
-accents) before matching to better support historical spellings.
+Name matching first restricts candidates by official SSB codes for the supplied
+year or date, then uses historical aliases and fuzzy matching.
 
-If the two best matches are too close under `threshold`, the function returns
-empty fields to avoid risky automatic assignments.
+```{r}
+match_municipality("Nittedal", year = 2026, county_number = 32)
+```
+
+Historical spellings still work when the year points to the historical code.
 
 ```{r}
 match_municipality("Oppegaard", year = 1950, county_number = 2, threshold = 0.1)
 ```
+
+Use `add_municipality_numbers()` to link a table.
+
+```{r}
+example_names <- data.table::data.table(
+  name = c("Oppegaard", "Nittedal"),
+  year = c(1950, 2026)
+)
+
+add_municipality_numbers(example_names, name, year)
+```
+
+Municipality names are normalized for case, punctuation, spacing, and accents
+before matching. If the two best fuzzy matches are too close under `threshold`,
+the function returns `NA` fields to avoid risky automatic assignments.
 
 ## Logo
 

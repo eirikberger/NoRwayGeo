@@ -2,22 +2,23 @@
 % Please edit documentation in R/functions.R
 \name{graph_clusters}
 \alias{graph_clusters}
-\title{Graph clusters of municipality changes in Norway between \code{from_year} and \code{to_year}. Municipalities that remains unchanged, not merged or split, are not listed.}
+\title{Graph clusters of municipality changes in Norway}
 \usage{
-graph_clusters(from_year, to_year)
+graph_clusters(from_year, to_year, include_self_changes = FALSE)
 }
 \arguments{
-\item{from_year}{years equal to or above.}
+\item{from_year}{Start year.}
 
-\item{to_year}{years lower or equal to.}
+\item{to_year}{End year.}
+
+\item{include_self_changes}{Logical. Include self-only change rows.}
 }
 \value{
 A plot illustrating clusters for the defined period.
 }
 \description{
-Graph clusters of municipality changes in Norway between \code{from_year} and \code{to_year}. Municipalities that remains unchanged, not merged or split, are not listed.
+Graph clusters of municipality changes in Norway
 }
 \examples{
 graph_clusters(1980, 2000)
-
 }

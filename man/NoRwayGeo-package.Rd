@@ -5,7 +5,7 @@
 \alias{NoRwayGeo-package}
 \title{NoRwayGeo: Dealing with Norwegian Municipalities}
 \description{
-Deals with Norwegian municipalities, including making them consistent across time and linking them to a municipality number.
+Tools for working with Norwegian municipalities across time, including official SSB municipality codes, historical change clusters, harmonised municipality structures, and fuzzy linking of municipality names to municipality numbers.
 }
 \author{
 \strong{Maintainer}: Eirik Berger \email{eirik.berger@gmail.com}

@@ -2,42 +2,45 @@
 % Please edit documentation in R/link_municipality_names.R
 \name{match_municipality}
 \alias{match_municipality}
-\title{Match Municipality Function}
+\title{Match a municipality name to an official municipality number}
 \usage{
-match_municipality(name, year = NULL, county_number = NULL, threshold = 0.1)
+match_municipality(
+  name,
+  year = NULL,
+  date = NULL,
+  county_number = NULL,
+  threshold = 0.1,
+  max_distance = 0.25
+)
 }
 \arguments{
-\item{name}{The name of the municipality.}
+\item{name}{The municipality name to match.}
 
-\item{year}{The year (optional). If not provided, the function will match the municipality
-irrespective of the year.}
+\item{year}{Optional year. The lookup uses January 1 in that year.}
 
-\item{county_number}{The number of the county (optional).}
+\item{date}{Optional date coercible with \code{as.Date()}. Use either \code{year} or
+\code{date}, not both.}
 
-\item{threshold}{The minimum difference in string distance between the best and the second best match.}
+\item{county_number}{Optional county number.}
+
+\item{threshold}{Minimum distance gap between the best and second-best
+fuzzy match. If the gap is smaller, the match is treated as ambiguous.}
+
+\item{max_distance}{Maximum accepted Jaro-Winkler distance for non-exact
+matches.}
 }
 \value{
-The number of the municipality that matches the provided name and (if specified) year and
-county number, as well as the string distance and municipality name in a list.
+A list with \code{municipality_number}, the legacy
+\code{municipality_name} field containing the same number, \code{string_distance},
+and the matched candidate \code{name}.
 }
 \description{
-This function takes a data.table with municipality details and matches a provided municipality name
-to its corresponding municipality number for a given year, using Jaro-Winkler string matching method.
-An optional county number can be specified.
+Matches a municipality name to a municipality number using official SSB
+municipality-code periods and the bundled historical alias table. If \code{year}
+or \code{date} is supplied, candidates are restricted to municipality numbers
+active at that time before fuzzy matching is attempted.
 }
 \examples{
-\dontrun{
-df <- data.table(
-  municipality_name = c("Municipality1", "Municipality2", "Municipality3"),
-  municipality_number = c(1001, 1002, 1003),
-  year_created = c(1900, 1920, 1940),
-  year_stopped = c(1950, 1980, 2020)
-)
-
-name <- "Municipality1"
-year <- 1930
-county_num <- 10
-
-match_municipality(df, name, year, county_num)
-}
+match_municipality("Oppegaard", year = 1950, county_number = 2)
+match_municipality("Nittedal", year = 2026, county_number = 32)
 }

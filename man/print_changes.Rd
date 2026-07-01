@@ -2,22 +2,24 @@
 % Please edit documentation in R/functions.R
 \name{print_changes}
 \alias{print_changes}
-\title{Print change in municipality structure in Norway between \code{from_year} and \code{to_year}.}
+\title{Print changes in municipality structure in Norway}
 \usage{
-print_changes(from_year, to_year)
+print_changes(from_year, to_year, include_self_changes = FALSE)
 }
 \arguments{
-\item{from_year}{years equal to or above.}
+\item{from_year}{Include changes from this year.}
 
-\item{to_year}{years lower or equal to.}
+\item{to_year}{Include changes through this year.}
+
+\item{include_self_changes}{Logical. Include rows where \code{from == to} even
+when no split or merge is involved.}
 }
 \value{
-A data frame/data.table listing results.
+A data.table listing municipality changes.
 }
 \description{
-Print change in municipality structure in Norway between \code{from_year} and \code{to_year}.
+Print changes in municipality structure in Norway
 }
 \examples{
 print_changes(1980, 2000)
-
 }

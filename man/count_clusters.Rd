@@ -2,22 +2,31 @@
 % Please edit documentation in R/functions.R
 \name{count_clusters}
 \alias{count_clusters}
-\title{Counts numbers of clusters in the defined period.}
+\title{Count municipality harmonisation clusters}
 \usage{
-count_clusters(from_year, to_year)
+count_clusters(
+  from_year,
+  to_year,
+  include_unchanged = FALSE,
+  include_self_changes = FALSE
+)
 }
 \arguments{
-\item{from_year}{years equal to or above.}
+\item{from_year}{Start year.}
 
-\item{to_year}{years lower or equal to.}
+\item{to_year}{End year.}
+
+\item{include_unchanged}{Logical. Include singleton clusters for
+municipalities that did not change during the period.}
+
+\item{include_self_changes}{Logical. Include self-only change rows.}
 }
 \value{
 The number of clusters in the defined period.
 }
 \description{
-Counts numbers of clusters in the defined period.
+Count municipality harmonisation clusters
 }
 \examples{
 count_clusters(1980, 2000)
-
 }

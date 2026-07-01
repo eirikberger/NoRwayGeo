@@ -2,22 +2,31 @@
 % Please edit documentation in R/functions.R
 \name{print_clusters}
 \alias{print_clusters}
-\title{Print clusters of municipalities in Norway between \code{from_year} and \code{to_year}. Municipalities that remains unchanged, not merged or split, are not listed.}
+\title{Print clusters of municipalities in Norway}
 \usage{
-print_clusters(from_year, to_year)
+print_clusters(
+  from_year,
+  to_year,
+  include_unchanged = FALSE,
+  include_self_changes = FALSE
+)
 }
 \arguments{
-\item{from_year}{years equal to or above.}
+\item{from_year}{Start year.}
 
-\item{to_year}{years lower or equal to.}
+\item{to_year}{End year.}
+
+\item{include_unchanged}{Logical. Include singleton clusters for
+municipalities that did not change during the period.}
+
+\item{include_self_changes}{Logical. Include self-only change rows.}
 }
 \value{
-A data frame/data.table listing municipality numbers with corresponding cluster ids.
+A data.table listing municipality numbers with corresponding cluster ids.
 }
 \description{
-Print clusters of municipalities in Norway between \code{from_year} and \code{to_year}. Municipalities that remains unchanged, not merged or split, are not listed.
+Print clusters of municipalities in Norway
 }
 \examples{
 print_clusters(1980, 2000)
-
 }

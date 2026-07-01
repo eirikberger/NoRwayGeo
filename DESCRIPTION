@@ -5,7 +5,10 @@ Author: Eirik Berger [aut, cre]
 Maintainer: Eirik Berger <eirik.berger@gmail.com>
 Authors@R: 
     person("Eirik", "Berger", email = "eirik.berger@gmail.com", role = c("aut", "cre"))
-Description: Deals with Norwegian municipalities, including making them consistent across time and linking them to a municipality number. 
+Description: Tools for working with Norwegian municipalities across time,
+    including official SSB municipality codes, historical change clusters,
+    harmonised municipality structures, and fuzzy linking of municipality names
+    to municipality numbers.
 License: MIT + file LICENSE
 Depends: 
     R (>= 2.10)
@@ -13,7 +16,10 @@ Imports:
     data.table,
     igraph,
     stringdist
+Suggests:
+    testthat (>= 3.0.0)
 Encoding: UTF-8
 LazyData: false
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
+Config/testthat/edition: 3

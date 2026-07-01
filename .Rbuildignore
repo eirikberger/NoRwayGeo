@@ -2,13 +2,23 @@
 ^\.Rproj\.user$
 ^\.git$
 ^\.gitignore$
+^\.\.Rcheck$
+^NoRwayGeo\.Rcheck$
+^NoRwayGeo_.*\.tar\.gz$
 ^LICENSE\.md$
+^logo\.png$
+^README\.qmd$
 
 create_data.R
 make_package.R
+process_municipality_names.R
+tettsted_calculations.R
 ^_pkgdown\.yml$
+^_quarto\.yml$
 ^docs$
 ^pkgdown$
+^README_files$
+^tettsted$
 
 ^.*\.gml
 ^.*\.zip
