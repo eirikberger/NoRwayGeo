@@ -1,3 +1,7 @@
+# NoRwayGeo 0.0.0.9002
+
+* Crosswalks can filter documented partial transfers by the fraction of the smaller municipality's pre-transfer population. Use `min_transfer_share = 0.05` for five percent or `Inf` to omit all tagged partial transfers. The default retains all changes. Missing counts can be reported and included or excluded explicitly.
+
 # NoRwayGeo 0.0.0.9001
 
 * Historical change and code lookups now apply source-cited local corrections. Pass `corrected = FALSE` to inspect the bundled SSB version. Year-only evidence retains its date precision.

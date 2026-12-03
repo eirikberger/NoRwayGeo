@@ -449,9 +449,13 @@ print_changes <- function(from_year, to_year, include_self_changes = FALSE, corr
   data.table(from = from, to = to)
 }
 
-.municipality_cluster_graph <- function(window, include_unchanged, include_self_changes) {
+.municipality_cluster_graph <- function(window, include_unchanged, include_self_changes,
+                                        min_transfer_share, transfer_populations, missing_transfer) {
   spells <- .municipality_code_spells(window)
   changes <- .select_municipality_changes(window, include_self_changes)
+  changes <- .filter_boundary_transfers(
+    changes, min_transfer_share, transfer_populations, missing_transfer
+  )
   edges <- .change_spell_vertices(changes, spells)
 
   selected <- spells$vertex %in% c(edges$from, edges$to)
@@ -500,6 +504,21 @@ print_changes <- function(from_year, to_year, include_self_changes = FALSE, corr
 #' to year precision are assigned to the end of that year for selection.
 #' `"calendar"` includes events in both named calendar years and may include
 #' predecessor codes that ceased on January 1 of the first year.
+#' @param min_transfer_share Minimum population share for retaining a recorded
+#' boundary transfer, from 0 to 1. The share is the number of residents
+#' transferred divided by the smaller of the two municipalities' pre-transfer
+#' populations. Transfers exactly at the threshold are retained. The default
+#' of 0 keeps all transfers. Use `Inf` to drop all tagged boundary transfers.
+#' Changes with unknown types, including unclassified KLASS rows, are retained.
+#' @param transfer_populations Optional data frame of pre-transfer population
+#' totals with columns `correction_id`, `from_population`, and
+#' `to_population`. Use the populations of the two municipalities on their
+#' boundaries immediately before the transfer. Rows supplied by
+#' `correction_id` override the corresponding packaged population totals.
+#' @param missing_transfer How to handle tagged transfers with missing
+#' population data when a positive finite threshold is used. Use `"error"`
+#' (the default), `"include"` to keep them, or `"exclude"` to drop them.
+#' The include and exclude options warn when applied.
 #' @return A data.table with municipality numbers, cluster ids, and half-open
 #' code validity periods `[valid_from, valid_to)`. A reused number may appear in
 #' multiple rows. Cluster ids are anchored to the lowest code and earliest
@@ -513,9 +532,15 @@ municipality_clusters <- function(from_year,
                                   to_year,
                                   include_unchanged = FALSE,
                                   include_self_changes = FALSE,
-                                  interval = c("snapshot", "calendar")) {
+                                  interval = c("snapshot", "calendar"),
+                                  min_transfer_share = 0,
+                                  transfer_populations = NULL,
+                                  missing_transfer = "error") {
   window <- .municipality_year_window(from_year, to_year, match.arg(interval))
-  vertices <- .municipality_cluster_graph(window, include_unchanged, include_self_changes)$vertices
+  vertices <- .municipality_cluster_graph(
+    window, include_unchanged, include_self_changes,
+    min_transfer_share, transfer_populations, missing_transfer
+  )$vertices
   out <- vertices[, c("municipality_number", "cluster", "valid_from", "valid_to"), with = FALSE]
   setorder(out, cluster, municipality_number, valid_from)
   out[]
@@ -532,13 +557,19 @@ print_clusters <- function(from_year,
                            to_year,
                            include_unchanged = FALSE,
                            include_self_changes = FALSE,
-                           interval = c("snapshot", "calendar")) {
+                           interval = c("snapshot", "calendar"),
+                           min_transfer_share = 0,
+                           transfer_populations = NULL,
+                           missing_transfer = "error") {
   print(municipality_clusters(
     from_year = from_year,
     to_year = to_year,
     include_unchanged = include_unchanged,
     include_self_changes = include_self_changes,
-    interval = match.arg(interval)
+    interval = match.arg(interval),
+    min_transfer_share = min_transfer_share,
+    transfer_populations = transfer_populations,
+    missing_transfer = missing_transfer
   ))
 }
 
@@ -553,9 +584,15 @@ graph_clusters <- function(from_year,
                            to_year,
                            include_self_changes = FALSE,
                            interval = c("snapshot", "calendar"),
-                           include_unchanged = FALSE) {
+                           include_unchanged = FALSE,
+                           min_transfer_share = 0,
+                           transfer_populations = NULL,
+                           missing_transfer = "error") {
   window <- .municipality_year_window(from_year, to_year, match.arg(interval))
-  graph <- .municipality_cluster_graph(window, include_unchanged, include_self_changes)$graph
+  graph <- .municipality_cluster_graph(
+    window, include_unchanged, include_self_changes,
+    min_transfer_share, transfer_populations, missing_transfer
+  )$graph
 
   if (igraph::vcount(graph) == 0L) {
     graphics::plot.new()
@@ -577,13 +614,19 @@ count_clusters <- function(from_year,
                            to_year,
                            include_unchanged = FALSE,
                            include_self_changes = FALSE,
-                           interval = c("snapshot", "calendar")) {
+                           interval = c("snapshot", "calendar"),
+                           min_transfer_share = 0,
+                           transfer_populations = NULL,
+                           missing_transfer = "error") {
   clusters <- municipality_clusters(
     from_year = from_year,
     to_year = to_year,
     include_unchanged = include_unchanged,
     include_self_changes = include_self_changes,
-    interval = match.arg(interval)
+    interval = match.arg(interval),
+    min_transfer_share = min_transfer_share,
+    transfer_populations = transfer_populations,
+    missing_transfer = missing_transfer
   )
   uniqueN(clusters$cluster)
 }
@@ -613,10 +656,16 @@ harmonize_municipality_numbers <- function(municipality_number,
                                            include_unchanged = TRUE,
                                            include_self_changes = FALSE,
                                            interval = c("snapshot", "calendar"),
-                                           observation_date = NULL) {
+                                           observation_date = NULL,
+                                           min_transfer_share = 0,
+                                           transfer_populations = NULL,
+                                           missing_transfer = "error") {
   numbers <- .as_municipality_number(municipality_number)
   window <- .municipality_year_window(from_year, to_year, match.arg(interval))
-  clusters <- .municipality_cluster_graph(window, include_unchanged, include_self_changes)$vertices
+  clusters <- .municipality_cluster_graph(
+    window, include_unchanged, include_self_changes,
+    min_transfer_share, transfer_populations, missing_transfer
+  )$vertices
   if (is.null(observation_date)) {
     mapping <- unique(clusters[, c("municipality_number", "cluster"), with = FALSE])
     ambiguous <- duplicated(mapping$municipality_number) |

@@ -77,11 +77,29 @@ count_clusters(2026, 2026, include_unchanged = TRUE)
 graph_clusters(1980, 2000)
 ```
 
-Clusters group whole municipalities for each recorded connection. A transfer
-of one settlement therefore links the two municipalities even if most
-residents stayed in place. Documentation of transfers is incomplete,
-especially for small boundary changes. The crosswalk supplies neither area
-nor population weights. See the [function reference](https://eirikberger.github.io/NoRwayGeo/reference/).
+The default includes all recorded transfers. To require at least 5% of the
+smaller municipality’s pre-transfer population, use a share of 0.05. This
+example includes transfers with unknown shares and prints their correction IDs.
+Use `missing_transfer = "exclude"` for the opposite sensitivity check, or
+omit the argument to require complete counts.
+
+```r
+crosswalk_5pct <- municipality_clusters(
+  1930, 1980, include_unchanged = TRUE,
+  min_transfer_share = 0.05, missing_transfer = "include"
+)
+```
+
+To supplement the bundled population data, pass a data frame as
+`transfer_populations` with columns `correction_id`, `from_population`,
+and `to_population`. Use population totals immediately before the transfer.
+A supplied row overrides the bundled totals for that correction ID.
+Use `min_transfer_share = Inf` to drop all tagged partial transfers.
+Mergers, splits, and unclassified Klass transitions are retained at every threshold.
+
+Documentation of small boundary transfers is incomplete. The crosswalk
+groups whole municipalities and supplies neither area nor population
+weights. See the [function reference](https://eirikberger.github.io/NoRwayGeo/reference/).
 
 ## Inspect or refresh the data
 

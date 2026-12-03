@@ -9,7 +9,10 @@ graph_clusters(
   to_year,
   include_self_changes = FALSE,
   interval = c("snapshot", "calendar"),
-  include_unchanged = FALSE
+  include_unchanged = FALSE,
+  min_transfer_share = 0,
+  transfer_populations = NULL,
+  missing_transfer = "error"
 )
 }
 \arguments{
@@ -27,6 +30,24 @@ predecessor codes that ceased on January 1 of the first year.}
 
 \item{include_unchanged}{Logical. Include singleton clusters for
 municipalities active in the comparison interval.}
+
+\item{min_transfer_share}{Minimum population share for retaining a recorded
+boundary transfer, from 0 to 1. The share is the number of residents
+transferred divided by the smaller of the two municipalities' pre-transfer
+populations. Transfers exactly at the threshold are retained. The default
+of 0 keeps all transfers. Use \code{Inf} to drop all tagged boundary transfers.
+Changes with unknown types, including unclassified KLASS rows, are retained.}
+
+\item{transfer_populations}{Optional data frame of pre-transfer population
+totals with columns \code{correction_id}, \code{from_population}, and
+\code{to_population}. Use the populations of the two municipalities on their
+boundaries immediately before the transfer. Rows supplied by
+\code{correction_id} override the corresponding packaged population totals.}
+
+\item{missing_transfer}{How to handle tagged transfers with missing
+population data when a positive finite threshold is used. Use \code{"error"}
+(the default), \code{"include"} to keep them, or \code{"exclude"} to drop them.
+The include and exclude options warn when applied.}
 }
 \value{
 A plot illustrating clusters for the defined period.

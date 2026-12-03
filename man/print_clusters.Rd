@@ -9,7 +9,10 @@ print_clusters(
   to_year,
   include_unchanged = FALSE,
   include_self_changes = FALSE,
-  interval = c("snapshot", "calendar")
+  interval = c("snapshot", "calendar"),
+  min_transfer_share = 0,
+  transfer_populations = NULL,
+  missing_transfer = "error"
 )
 }
 \arguments{
@@ -27,6 +30,24 @@ after the starting snapshot through the ending snapshot. Changes known only
 to year precision are assigned to the end of that year for selection.
 \code{"calendar"} includes events in both named calendar years and may include
 predecessor codes that ceased on January 1 of the first year.}
+
+\item{min_transfer_share}{Minimum population share for retaining a recorded
+boundary transfer, from 0 to 1. The share is the number of residents
+transferred divided by the smaller of the two municipalities' pre-transfer
+populations. Transfers exactly at the threshold are retained. The default
+of 0 keeps all transfers. Use \code{Inf} to drop all tagged boundary transfers.
+Changes with unknown types, including unclassified KLASS rows, are retained.}
+
+\item{transfer_populations}{Optional data frame of pre-transfer population
+totals with columns \code{correction_id}, \code{from_population}, and
+\code{to_population}. Use the populations of the two municipalities on their
+boundaries immediately before the transfer. Rows supplied by
+\code{correction_id} override the corresponding packaged population totals.}
+
+\item{missing_transfer}{How to handle tagged transfers with missing
+population data when a positive finite threshold is used. Use \code{"error"}
+(the default), \code{"include"} to keep them, or \code{"exclude"} to drop them.
+The include and exclude options warn when applied.}
 }
 \value{
 A data.table listing municipality numbers with corresponding cluster ids.

@@ -11,7 +11,10 @@ harmonize_municipality_numbers(
   include_unchanged = TRUE,
   include_self_changes = FALSE,
   interval = c("snapshot", "calendar"),
-  observation_date = NULL
+  observation_date = NULL,
+  min_transfer_share = 0,
+  transfer_populations = NULL,
+  missing_transfer = "error"
 )
 }
 \arguments{
@@ -37,6 +40,24 @@ predecessor codes that ceased on January 1 of the first year.}
 A single date is recycled. Dates must fall within the selected comparison,
 including its start and end. If omitted, a number must resolve to a single
 cluster across its selected code validity periods.}
+
+\item{min_transfer_share}{Minimum population share for retaining a recorded
+boundary transfer, from 0 to 1. The share is the number of residents
+transferred divided by the smaller of the two municipalities' pre-transfer
+populations. Transfers exactly at the threshold are retained. The default
+of 0 keeps all transfers. Use \code{Inf} to drop all tagged boundary transfers.
+Changes with unknown types, including unclassified KLASS rows, are retained.}
+
+\item{transfer_populations}{Optional data frame of pre-transfer population
+totals with columns \code{correction_id}, \code{from_population}, and
+\code{to_population}. Use the populations of the two municipalities on their
+boundaries immediately before the transfer. Rows supplied by
+\code{correction_id} override the corresponding packaged population totals.}
+
+\item{missing_transfer}{How to handle tagged transfers with missing
+population data when a positive finite threshold is used. Use \code{"error"}
+(the default), \code{"include"} to keep them, or \code{"exclude"} to drop them.
+The include and exclude options warn when applied.}
 }
 \value{
 A character vector of cluster ids aligned to \code{municipality_number}.

@@ -1,6 +1,6 @@
 Package: NoRwayGeo
 Title: Dealing with Norwegian Municipalities
-Version: 0.0.0.9001
+Version: 0.0.0.9002
 Author: Eirik Berger [aut, cre]
 Maintainer: Eirik Berger <eirik.berger@gmail.com>
 Authors@R: 
