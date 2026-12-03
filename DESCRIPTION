@@ -1,6 +1,6 @@
 Package: NoRwayGeo
 Title: Dealing with Norwegian Municipalities
-Version: 0.0.0.9000
+Version: 0.0.0.9001
 Author: Eirik Berger [aut, cre]
 Maintainer: Eirik Berger <eirik.berger@gmail.com>
 Authors@R: 
@@ -9,9 +9,11 @@ Description: Tools for working with Norwegian municipalities across time,
     including official SSB municipality codes, historical change clusters,
     harmonised municipality structures, and fuzzy linking of municipality names
     to municipality numbers.
+URL: https://eirikberger.github.io/NoRwayGeo/, https://github.com/eirikberger/NoRwayGeo
+BugReports: https://github.com/eirikberger/NoRwayGeo/issues
 License: MIT + file LICENSE
 Depends: 
-    R (>= 2.10)
+    R (>= 3.6.0)
 Imports:
     data.table,
     igraph,

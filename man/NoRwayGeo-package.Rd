@@ -7,6 +7,15 @@
 \description{
 Tools for working with Norwegian municipalities across time, including official SSB municipality codes, historical change clusters, harmonised municipality structures, and fuzzy linking of municipality names to municipality numbers.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://eirikberger.github.io/NoRwayGeo/}
+  \item \url{https://github.com/eirikberger/NoRwayGeo}
+  \item Report bugs at \url{https://github.com/eirikberger/NoRwayGeo/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Eirik Berger \email{eirik.berger@gmail.com}
 

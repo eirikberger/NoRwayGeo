@@ -4,7 +4,12 @@
 \alias{print_changes}
 \title{Print changes in municipality structure in Norway}
 \usage{
-print_changes(from_year, to_year, include_self_changes = FALSE)
+print_changes(
+  from_year,
+  to_year,
+  include_self_changes = FALSE,
+  corrected = TRUE
+)
 }
 \arguments{
 \item{from_year}{Include changes from this year.}
@@ -13,6 +18,9 @@ print_changes(from_year, to_year, include_self_changes = FALSE)
 
 \item{include_self_changes}{Logical. Include rows where \code{from == to} even
 when no split or merge is involved.}
+
+\item{corrected}{Logical. Apply sourced corrections and additions. Set
+to \code{FALSE} to query the unmodified SSB Klass transitions and dates.}
 }
 \value{
 A data.table listing municipality changes.

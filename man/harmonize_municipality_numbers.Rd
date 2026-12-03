@@ -9,24 +9,39 @@ harmonize_municipality_numbers(
   from_year,
   to_year,
   include_unchanged = TRUE,
-  include_self_changes = FALSE
+  include_self_changes = FALSE,
+  interval = c("snapshot", "calendar"),
+  observation_date = NULL
 )
 }
 \arguments{
-\item{municipality_number}{A vector of municipality numbers. Character
-values such as \code{"0301"} are accepted.}
+\item{municipality_number}{A vector of whole municipality numbers or
+digit strings such as \code{"0301"}.}
 
 \item{from_year}{Start year.}
 
 \item{to_year}{End year.}
 
 \item{include_unchanged}{Logical. Include singleton clusters for
-municipalities that did not change during the period.}
+municipalities active in the comparison interval.}
 
 \item{include_self_changes}{Logical. Include self-only change rows.}
+
+\item{interval}{\code{"snapshot"} uses January 1 snapshots and selects events
+after the starting snapshot through the ending snapshot. Changes known only
+to year precision are assigned to the end of that year for selection.
+\code{"calendar"} includes events in both named calendar years and may include
+predecessor codes that ceased on January 1 of the first year.}
+
+\item{observation_date}{Optional Date or ISO date string for each number.
+A single date is recycled. Dates must fall within the selected comparison,
+including its start and end. If omitted, a number must resolve to a single
+cluster across its selected code validity periods.}
 }
 \value{
 A character vector of cluster ids aligned to \code{municipality_number}.
+Invalid numbers, ambiguous codes, dates outside the comparison, and codes
+with no matching validity period return \code{NA}.
 }
 \description{
 Converts municipality numbers to harmonised cluster ids for a comparison

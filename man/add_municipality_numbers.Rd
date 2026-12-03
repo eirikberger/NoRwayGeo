@@ -32,11 +32,13 @@ matches.}
 }
 \value{
 A data.table with \code{municipality_number}, \code{matched_name}, and
-\code{string_distance} columns added.
+\code{string_distance} columns added. If a result name already exists, a numeric
+suffix is added to the new column.
 }
 \description{
 Vectorised wrapper around \code{\link[=match_municipality]{match_municipality()}} for linking a table of
-municipality names to municipality numbers.
+municipality names to municipality numbers. Rows with missing names or missing
+values in supplied year or county columns receive missing match results.
 }
 \examples{
 d <- data.table::data.table(name = c("Oppegaard", "Nittedal"), year = c(1950, 2026))

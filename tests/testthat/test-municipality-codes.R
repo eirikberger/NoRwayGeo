@@ -16,7 +16,7 @@ test_that("municipality changes can distinguish structural from self-only rows",
 
   expect_false(301 %in% structural$from)
   expect_true(301 %in% all_changes$from)
-  expect_true(all(c(3118, 3207, 3216) %in% municipality_clusters(2026, 2026)$municipality_number))
+  expect_true(all(c(3118, 3207, 3216) %in% municipality_clusters(2026, 2026, interval = "calendar")$municipality_number))
 })
 
 test_that("harmonize_municipality_numbers maps changed municipalities together", {

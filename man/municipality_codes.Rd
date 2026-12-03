@@ -2,30 +2,37 @@
 % Please edit documentation in R/functions.R
 \name{municipality_codes}
 \alias{municipality_codes}
-\title{Official municipality codes at a year or date}
+\title{Municipality codes at a year or date}
 \usage{
 municipality_codes(
   year = NULL,
   date = NULL,
   county_number = NULL,
-  include_notes = FALSE
+  include_notes = FALSE,
+  corrected = TRUE
 )
 }
 \arguments{
-\item{year}{A single year. The lookup uses January 1 in that year.}
+\item{year}{A single four-digit year. The lookup uses January 1.}
 
-\item{date}{A single date coercible with \code{as.Date()}.}
+\item{date}{A single Date, POSIXt value or YYYY-MM-DD string.}
 
-\item{county_number}{Optional county number filter.}
+\item{county_number}{Optional single county number, with or without a leading zero.}
 
 \item{include_notes}{Logical. Include SSB notes in the returned table.}
+
+\item{corrected}{Logical. Apply documented local historical name corrections.
+Use \code{FALSE} for the original Klass periods and names.}
 }
 \value{
-A data.table of active municipality codes.
+A data.table of active municipality codes with the columns described
+in \code{\link[=municipality_code_periods]{municipality_code_periods()}}.
 }
 \description{
-Returns the official SSB municipality codes active at a given year or date.
-If neither \code{year} nor \code{date} is supplied, the current system date is used.
+Returns the municipality codes active in SSB Klass classification 131 at
+the given year or date, with documented local historical name corrections.
+With neither argument, the current system date is used. A date outside the
+bundled validity periods raises an error.
 }
 \examples{
 municipality_codes(year = 2026)

@@ -7,9 +7,9 @@
 match_municipality(
   name,
   year = NULL,
-  date = NULL,
   county_number = NULL,
   threshold = 0.1,
+  date = NULL,
   max_distance = 0.25
 )
 }
@@ -18,13 +18,13 @@ match_municipality(
 
 \item{year}{Optional year. The lookup uses January 1 in that year.}
 
-\item{date}{Optional date coercible with \code{as.Date()}. Use either \code{year} or
-\code{date}, not both.}
-
 \item{county_number}{Optional county number.}
 
 \item{threshold}{Minimum distance gap between the best and second-best
 fuzzy match. If the gap is smaller, the match is treated as ambiguous.}
+
+\item{date}{Optional Date, POSIXt value, or YYYY-MM-DD string. Supply at most
+one of \code{year} and \code{date}.}
 
 \item{max_distance}{Maximum accepted Jaro-Winkler distance for non-exact
 matches.}
@@ -38,7 +38,10 @@ and the matched candidate \code{name}.
 Matches a municipality name to a municipality number using official SSB
 municipality-code periods and the bundled historical alias table. If \code{year}
 or \code{date} is supplied, candidates are restricted to municipality numbers
-active at that time before fuzzy matching is attempted.
+active at that time. A unique exact official name takes precedence over
+aliases. For exact matching, \code{aa} can also represent the letter å in an official name.
+If the best exact matches identify multiple codes, the result is
+ambiguous. Dates outside the bundled SSB coverage return a missing result.
 }
 \examples{
 match_municipality("Oppegaard", year = 1950, county_number = 2)

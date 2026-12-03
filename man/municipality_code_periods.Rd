@@ -2,21 +2,27 @@
 % Please edit documentation in R/functions.R
 \name{municipality_code_periods}
 \alias{municipality_code_periods}
-\title{Official SSB municipality code periods}
+\title{Municipality code periods}
 \usage{
-municipality_code_periods(include_notes = FALSE)
+municipality_code_periods(include_notes = FALSE, corrected = TRUE)
 }
 \arguments{
 \item{include_notes}{Logical. Include SSB notes in the returned table.}
+
+\item{corrected}{Logical. Apply documented local historical name corrections.
+Use \code{FALSE} for the original Klass periods and names.}
 }
 \value{
-A data.table with municipality numbers, names, county numbers, and
-validity periods.
+A data.table with municipality numbers, names, county numbers and
+validity periods. \code{official_name} includes all languages shown for the
+period, and \code{municipality_name} is its first name. \code{ssb_name} preserves
+the original SSB label. \code{name_source} gives a source URL for an applied
+local historical correction and is missing for other rows.
 }
 \description{
 Returns the bundled municipality-code periods from SSB Klass classification
-131. The table includes all available versions from 1838 through the current
-bundled version.
+131, starting in 1838. Each period includes its start date and excludes its
+end date. Documented local name corrections can subdivide an SSB period.
 }
 \examples{
 municipality_code_periods()

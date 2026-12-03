@@ -8,7 +8,8 @@ municipality_clusters(
   from_year,
   to_year,
   include_unchanged = FALSE,
-  include_self_changes = FALSE
+  include_self_changes = FALSE,
+  interval = c("snapshot", "calendar")
 )
 }
 \arguments{
@@ -17,17 +18,33 @@ municipality_clusters(
 \item{to_year}{End year.}
 
 \item{include_unchanged}{Logical. Include singleton clusters for
-municipalities that did not change during the period.}
+municipalities active in the comparison interval.}
 
 \item{include_self_changes}{Logical. Include self-only change rows.}
+
+\item{interval}{\code{"snapshot"} uses January 1 snapshots and selects events
+after the starting snapshot through the ending snapshot. Changes known only
+to year precision are assigned to the end of that year for selection.
+\code{"calendar"} includes events in both named calendar years and may include
+predecessor codes that ceased on January 1 of the first year.}
 }
 \value{
-A data.table with municipality numbers and cluster ids.
+A data.table with municipality numbers, cluster ids, and half-open
+code validity periods \verb{[valid_from, valid_to)}. A reused number may appear in
+multiple rows. Cluster ids are anchored to the lowest code and earliest
+validity start in each component. They are shared across calls with the same
+changes and are meaningful within a comparison.
 }
 \description{
-Returns connected components of municipality changes between two years.
-Municipalities in the same cluster should be treated as one harmonised unit
-when comparing data across that period.
+Returns connected components of recorded municipality changes. Each
+validity period of a municipality code has its own identity. A code
+reassigned to a different municipality begins a new period even if the
+two periods meet on the same date.
+The components reflect the recorded transitions. Unrecorded boundary
+transfers may leave differences in the territory covered by a cluster.
+The effective event date determines inclusion. Where a correction changes
+that date, the classification transition can still determine which
+validity period contains each endpoint.
 }
 \examples{
 municipality_clusters(1980, 2000)

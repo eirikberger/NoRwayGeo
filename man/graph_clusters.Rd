@@ -4,7 +4,13 @@
 \alias{graph_clusters}
 \title{Graph clusters of municipality changes in Norway}
 \usage{
-graph_clusters(from_year, to_year, include_self_changes = FALSE)
+graph_clusters(
+  from_year,
+  to_year,
+  include_self_changes = FALSE,
+  interval = c("snapshot", "calendar"),
+  include_unchanged = FALSE
+)
 }
 \arguments{
 \item{from_year}{Start year.}
@@ -12,6 +18,15 @@ graph_clusters(from_year, to_year, include_self_changes = FALSE)
 \item{to_year}{End year.}
 
 \item{include_self_changes}{Logical. Include self-only change rows.}
+
+\item{interval}{\code{"snapshot"} uses January 1 snapshots and selects events
+after the starting snapshot through the ending snapshot. Changes known only
+to year precision are assigned to the end of that year for selection.
+\code{"calendar"} includes events in both named calendar years and may include
+predecessor codes that ceased on January 1 of the first year.}
+
+\item{include_unchanged}{Logical. Include singleton clusters for
+municipalities active in the comparison interval.}
 }
 \value{
 A plot illustrating clusters for the defined period.

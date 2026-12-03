@@ -13,6 +13,8 @@ if (getRversion() >= "2.15.1") {
     "municipality_code",
     "municipality_name",
     "official_name",
+    "ssb_name",
+    "name_source",
     "county_number",
     "historiske_navn",
     "historiske_navn_normalized",

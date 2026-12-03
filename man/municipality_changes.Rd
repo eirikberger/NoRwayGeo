@@ -4,7 +4,12 @@
 \alias{municipality_changes}
 \title{Municipality changes between two years}
 \usage{
-municipality_changes(from_year, to_year, include_self_changes = FALSE)
+municipality_changes(
+  from_year,
+  to_year,
+  include_self_changes = FALSE,
+  corrected = TRUE
+)
 }
 \arguments{
 \item{from_year}{Include changes from this year.}
@@ -13,14 +18,24 @@ municipality_changes(from_year, to_year, include_self_changes = FALSE)
 
 \item{include_self_changes}{Logical. Include rows where \code{from == to} even
 when no split or merge is involved.}
+
+\item{corrected}{Logical. Apply sourced corrections and additions. Set
+to \code{FALSE} to query the unmodified SSB Klass transitions and dates.}
 }
 \value{
-A data.table of municipality changes.
+A data.table with source and destination codes and change dates.
+Corrected rows include provenance and, where available, the original Klass
+codes and date in \code{klass_from}, \code{klass_to} and \code{klass_date}. The
+\code{date_precision} column distinguishes exactly dated changes, year-only
+records with missing \code{effective_date}, and unreviewed Klass dates.
+With \code{corrected = FALSE}, the original six classification columns are returned.
 }
 \description{
-Returns municipality changes from SSB's official change history. By default,
-self-only rows are excluded because they normally represent name updates or
-unchanged continuations rather than harmonisation-relevant structural links.
+Returns municipality changes from SSB's change history, with sourced
+corrections and additional historical transitions. By default, self-only
+rows are kept only when the same code has a structural change on the same
+effective date, or on a change recorded at the same year-only precision.
+Years must fall within the bundled classification coverage.
 }
 \examples{
 municipality_changes(1980, 2000)
