@@ -666,12 +666,22 @@ harmonize_municipality_numbers <- function(municipality_number,
     window, include_unchanged, include_self_changes,
     min_transfer_share, transfer_populations, missing_transfer
   )$vertices
+  .resolve_codes(numbers, clusters, window, observation_date)$cluster
+}
+
+.resolve_codes <- function(numbers, clusters, window, observation_date) {
+  status <- rep("unmatched_code", length(numbers))
+  known <- numbers %in% clusters$municipality_number
+  status[is.na(numbers)] <- "invalid_code"
   if (is.null(observation_date)) {
     mapping <- unique(clusters[, c("municipality_number", "cluster"), with = FALSE])
     ambiguous <- duplicated(mapping$municipality_number) |
       duplicated(mapping$municipality_number, fromLast = TRUE)
     mapping <- mapping[!ambiguous]
-    return(mapping$cluster[match(numbers, mapping$municipality_number)])
+    ids <- mapping$cluster[match(numbers, mapping$municipality_number)]
+    status[known] <- "ambiguous_code"
+    status[!is.na(ids)] <- "matched"
+    return(list(cluster = ids, status = status))
   }
 
   if (!length(observation_date) %in% c(1L, length(numbers))) {
@@ -686,8 +696,14 @@ harmonize_municipality_numbers <- function(municipality_number,
   }
   observation_date <- rep_len(observation_date, length(numbers))
   outside <- which(observation_date < window$start | observation_date > window$end)
+  status[known] <- "inactive_code"
+  status[is.na(observation_date)] <- "invalid_date"
+  status[outside] <- "outside_window"
+  status[is.na(numbers)] <- "invalid_code"
   observation_date[outside] <- NA
   date_matches <- data.table(number = numbers, date = observation_date)
-  clusters[date_matches, on = c("municipality_number==number", "valid_from<=date", "valid_to>date"),
-           cluster]
+  ids <- clusters[date_matches, on = c("municipality_number==number", "valid_from<=date", "valid_to>date"),
+                  cluster]
+  status[!is.na(ids)] <- "matched"
+  list(cluster = ids, status = status)
 }

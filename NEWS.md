@@ -1,3 +1,8 @@
+# NoRwayGeo 0.0.0.9003
+
+* Inspect tagged transfers with transfer_population_coverage() and opt in to 96 historical population estimates for 1920-2026.
+* Audit code validity, ambiguity, end municipalities and population weights with municipality_diagnostics().
+
 # NoRwayGeo 0.0.0.9002
 
 * Crosswalks can filter documented partial transfers by the fraction of the smaller municipality's pre-transfer population. Use `min_transfer_share = 0.05` for five percent or `Inf` to omit all tagged partial transfers. The default retains all changes. Missing counts can be reported and included or excluded explicitly.
