@@ -101,6 +101,35 @@ Documentation of small boundary transfers is incomplete. The crosswalk
 groups whole municipalities and supplies neither area nor population
 weights. See the [function reference](https://eirikberger.github.io/NoRwayGeo/reference/).
 
+### Auditing historical geography
+
+For 1920–2026, 96 of 186 tagged transfers lack one or both population
+totals. Opt in to estimates based on SSB censuses (1920, 1930, 1946)
+and January population stocks (06913). The 1920 figures reverse the
+July transfers. January reform destinations in 2020 use post-reform
+stocks. Inspect each row's source before relying on a close decision.
+The 32 transfers without a resident count remain unresolved at 5%.
+
+```r
+p <- transfer_population_coverage(1930, 1960, use_estimates = TRUE)
+subset(p, is.na(retain) | abs(margin) < 0.005)
+audit <- municipality_diagnostics(
+  c("0301", "1265", "9999"), 1930, 1960,
+  observation_date = "1930-01-01", population = c(100, 50, 10),
+  min_transfer_share = 0.05, transfer_populations = p
+)
+audit$summary
+audit$rows
+```
+
+For matched rows, `changed_vs_default` flags a change in cluster membership
+relative to keeping all transfers, even if the cluster label is unchanged.
+A cluster with several end codes needs an additional rule for assigning
+local policy. Weights sum over input rows, so repeated annual counts give
+person-years. Omit dates to detect codes that require a date to resolve.
+Coverage lists full calendar years. Snapshot comparisons use only the
+events between their endpoints. Only tagged boundary transfers are filtered.
+
 ## Inspect or refresh the data
 
 For historical comparisons the default applies the local corrections. For

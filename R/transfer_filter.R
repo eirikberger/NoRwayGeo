@@ -1,3 +1,17 @@
+.validate_transfer_share <- function(min_transfer_share) {
+  if (!is.numeric(min_transfer_share) || length(min_transfer_share) != 1L ||
+      !is.null(dim(min_transfer_share)) || is.na(min_transfer_share) ||
+      min_transfer_share < 0 || (is.finite(min_transfer_share) && min_transfer_share > 1)) {
+    stop("min_transfer_share must be between 0 and 1, or Inf.", call. = FALSE)
+  }
+}
+
+.transfer_share <- function(residents, denominator) {
+  share <- residents / denominator
+  share[which(residents == 0)] <- 0
+  share
+}
+
 .validate_transfer_populations <- function(populations) {
   required <- c("correction_id", "from_population", "to_population")
   if (!is.data.frame(populations) || anyDuplicated(names(populations)) ||
@@ -45,11 +59,7 @@
 
 .filter_boundary_transfers <- function(changes, min_transfer_share = 0,
                                        transfer_populations = NULL, missing_transfer = "error") {
-  if (!is.numeric(min_transfer_share) || length(min_transfer_share) != 1L ||
-      !is.null(dim(min_transfer_share)) || is.na(min_transfer_share) ||
-      min_transfer_share < 0 || (is.finite(min_transfer_share) && min_transfer_share > 1)) {
-    stop("min_transfer_share must be between 0 and 1, or Inf.", call. = FALSE)
-  }
+  .validate_transfer_share(min_transfer_share)
   if (!is.character(missing_transfer) || length(missing_transfer) != 1L ||
       !missing_transfer %in% c("error", "include", "exclude")) {
     stop('missing_transfer must be "error", "include", or "exclude".', call. = FALSE)
@@ -86,8 +96,7 @@
   }
 
   residents <- changes[["residents_at_transfer"]][is_transfer]
-  share <- residents / denominator
-  share[which(residents == 0)] <- 0
+  share <- .transfer_share(residents, denominator)
   missing <- is.na(share)
   keep_transfer <- share >= min_transfer_share
   if (any(missing)) {
